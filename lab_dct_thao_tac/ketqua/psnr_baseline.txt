@@ -1,0 +1,11 @@
+[*] Đọc frame mẫu từ video...
+
+[1] Đang can thiệp thô bạo vào hệ số DC (+100)...
+    -> Chất lượng giảm sút: PSNR = 26.95 dB | SSIM = 0.9920
+
+[2] Đang can thiệp thô bạo vào hệ số AC Mid-band (+100)...
+    -> Chất lượng giảm sút: PSNR = 26.37 dB | SSIM = 0.6384
+
+[HOÀN THÀNH] Mở thư mục 'ketqua' để xem các ảnh lỗi.
+Gợi ý: Ảnh lỗi DC sẽ bị thay đổi độ sáng dạng ô vuông.
+       Ảnh lỗi AC sẽ xuất hiện các dải nhiễu sọc caro.

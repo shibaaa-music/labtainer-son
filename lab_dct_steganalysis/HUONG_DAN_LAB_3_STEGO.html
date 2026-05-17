@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn thực hành - DCT Steganalysis</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 13pt; line-height: 1.8; color: #1a1a1a; background: #f4f6f9; padding: 30px 20px; }
+    .page { max-width: 860px; margin: 0 auto; background: #fff; padding: 50px 60px; border: 1px solid #d0d5dd; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
+    .header { text-align: center; border-bottom: 3px solid #003087; padding-bottom: 20px; margin-bottom: 30px; }
+    .header .institution { font-size: 11pt; color: #555; text-transform: uppercase; letter-spacing: 1px; }
+    .header h1 { font-size: 20pt; color: #003087; margin-top: 8px; font-weight: bold; }
+    .header .subtitle { font-size: 13pt; color: #444; margin-top: 4px; font-style: italic; }
+    .header .meta { margin-top: 14px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 10pt; font-weight: bold; }
+    .badge-medium { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+    .badge-attack { background: #fde8e8; color: #8b0000; border: 1px solid #f5a0a0; }
+    .badge-tool { background: #e6f4ea; color: #216e39; border: 1px solid #b7dfc4; }
+    h2 { font-size: 14pt; color: #003087; border-left: 5px solid #003087; padding-left: 10px; margin: 32px 0 12px; font-weight: bold; }
+    h3 { font-size: 12.5pt; color: #1a5276; margin: 10px 0 8px; font-weight: bold; }
+    p { margin-bottom: 10px; }
+    ul, ol { margin: 8px 0 10px 24px; }
+    li { margin-bottom: 5px; }
+    code { background: #f0f0f0; border: 1px solid #ddd; border-radius: 4px; padding: 2px 7px; font-family: "Courier New", monospace; font-size: 11pt; color: #b03a2e; }
+    pre { background: #1e1e2e; color: #cdd6f4; border-radius: 8px; padding: 16px 20px; font-family: "Courier New", monospace; font-size: 10.5pt; overflow-x: auto; margin: 10px 0 14px; line-height: 1.6; white-space: pre-wrap; }
+    pre .cmd { color: #89dceb; }
+    .box { border-radius: 6px; padding: 12px 16px; margin: 14px 0; font-size: 12pt; }
+    .box-info { background: #e8f4fd; border-left: 5px solid #2196f3; }
+    .box-warning { background: #fff3cd; border-left: 5px solid #ffc107; }
+    .box-danger { background: #fdecea; border-left: 5px solid #f44336; }
+    .box-success { background: #e8f5e9; border-left: 5px solid #4caf50; }
+    .box strong { display: inline-block; margin-bottom: 4px; }
+    .topology { text-align: center; margin: 18px 0; }
+    .topo-diagram { display: inline-flex; align-items: center; gap: 0; background: #f8fafc; border: 1px solid #cdd0d8; border-radius: 10px; padding: 24px 32px; font-family: "Courier New", monospace; font-size: 11pt; }
+    .topo-node { background: #003087; color: #fff; border-radius: 8px; padding: 14px 18px; text-align: center; min-width: 170px; }
+    .topo-node .node-label { font-size: 10pt; opacity: 0.9; }
+    .topo-node .node-ip { font-size: 9pt; opacity: 0.75; font-style: italic; }
+    .topo-arrow { display: flex; flex-direction: column; align-items: center; margin: 0 20px; gap: 8px; }
+    .topo-arrow .arrow-label { font-size: 9.5pt; font-weight: bold; color: #c0392b; }
+    .task-block { border: 1px solid #b0c4de; border-radius: 8px; margin: 18px 0; overflow: hidden; }
+    .task-header { background: #003087; color: #fff; padding: 10px 18px; font-size: 12.5pt; font-weight: bold; }
+    .task-body { padding: 14px 18px; }
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12pt; }
+    th { background: #003087; color: #fff; padding: 10px 12px; text-align: left; }
+    td { padding: 9px 12px; border: 1px solid #d0d5dd; vertical-align: top; }
+    tr:nth-child(even) td { background: #f5f7fa; }
+    .footer { margin-top: 40px; border-top: 1px solid #d0d5dd; padding-top: 14px; text-align: center; font-size: 10pt; color: #777; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <div class="header">
+      <div class="institution">Học viện Công nghệ Bưu chính Viễn thông — SecLab PTIT</div>
+      <h1>HƯỚNG DẪN THỰC HÀNH</h1>
+      <div class="subtitle">Thám mã giấu tin: Phát hiện bất thường phân bố DCT</div>
+      <div class="meta">
+        <span class="badge badge-medium">Mức độ: Khó</span>
+        <span class="badge badge-attack">Digital Forensics</span>
+        <span class="badge badge-tool">Steganalysis</span>
+      </div>
+    </div>
+
+    <h2>1. Giới thiệu Lab</h2>
+    <table>
+      <tr>
+        <th>Thông tin</th>
+        <th>Chi tiết</th>
+      </tr>
+      <tr>
+        <td>Tên Lab</td>
+        <td><code>dct-steganalysis</code></td>
+      </tr>
+      <tr>
+        <td>Mục tiêu</td>
+        <td>Dùng phân tích thống kê để phát hiện video có bị nhúng tin hay không.</td>
+      </tr>
+      <tr>
+        <td>Keywords</td>
+        <td>Steganalysis, DCT Histogram, Step-effect, LSB Matching</td>
+      </tr>
+      <tr>
+        <td>Thời gian dự kiến</td>
+        <td>45 - 60 phút</td>
+      </tr>
+    </table>
+
+    <h3>Mục tiêu học tập</h3>
+    <p>
+      Phần lớn các thuật toán giấu tin trên video (kể cả có Cân bằng độ lệch) đều can thiệp vào bit ít quan trọng (LSB) của hệ số AC. Bài lab này đưa bạn vào vai **Chuyên gia Thám mã (Steganalyst)**. Bằng cách vẽ biểu đồ tần suất (Histogram) của hệ số DCT, bạn sẽ học cách nhận diện "Hiệu ứng bậc thang" (Step-effect) — một loại di chứng thống kê không thể xóa nhòa khi LSB bị thay đổi.
+    </p>
+
+    <h2>2. Kịch bản điều tra</h2>
+    <p>
+      Hệ thống tình báo thu chặn được một file tình nghi <code>evidence.png</code> (trích xuất từ camera an ninh). Nghi ngờ file này chứa thông điệp mật mã của tổ chức tội phạm. Để làm đối chứng, bạn được cung cấp file <code>clean.mp4</code> là video gốc của cùng chiếc camera đó.
+    </p>
+
+    <div class="topology">
+      <div class="topo-diagram">
+        <div class="topo-node">
+          <div style="font-weight:bold; font-size:11pt;">Video Sạch</div>
+          <div class="node-label">clean.mp4</div>
+          <div class="node-ip">Phân bố Laplace tự nhiên</div>
+        </div>
+        <div class="topo-arrow">
+          <div class="arrow-label">So sánh Histogram</div>
+          <svg width="110" height="16" viewBox="0 0 110 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="8" x2="95" y2="8" stroke="#c0392b" stroke-width="2" />
+            <polygon points="95,3 110,8 95,13" fill="#c0392b" />
+          </svg>
+          <div class="arrow-label">Phát hiện LSB</div>
+        </div>
+        <div class="topo-node">
+          <div style="font-weight:bold; font-size:11pt;">Bằng chứng</div>
+          <div class="node-label">evidence.png</div>
+          <div class="node-ip">Phân bố bậc thang (Step-effect)</div>
+        </div>
+      </div>
+    </div>
+
+    <h2>3. Các nhiệm vụ của bài thực hành</h2>
+    
+    <div class="box box-warning" style="margin-bottom:18px;">
+      <strong>Khởi tạo bài lab:</strong><br />
+      <code>imodule &lt;URL tải bài lab của nhóm&gt;</code>
+      → <code>labtainer dct-steganalysis</code>
+    </div>
+
+    <div class="task-block">
+      <div class="task-header">Nhiệm vụ 1 — Kiểm tra tập dữ liệu chứng cứ</div>
+      <div class="task-body">
+        <p>Kiểm tra xem Labtainer đã nạp đủ các file phục vụ điều tra chưa:</p>
+        <pre><span class="cmd">ls video/</span></pre>
+        <p>Bạn sẽ thấy 2 file: <code>clean.mp4</code> và <code>evidence.png</code>. Mắt thường sẽ không thể phân biệt được sự khác nhau giữa chúng.</p>
+      </div>
+    </div>
+
+    <div class="task-block">
+      <div class="task-header">Nhiệm vụ 2 — Phân tích phổ (Histogram) hệ số AC Mid-band</div>
+      <div class="task-body">
+        <p><strong>Mục đích:</strong> Trích xuất mảng hệ số AC(4,4) của hàng ngàn block 8x8 từ cả 2 file, sau đó vẽ biểu đồ tần suất.</p>
+        <p>Chạy kịch bản phân tích đã được chuẩn bị sẵn:</p>
+        <pre><span class="cmd">python3 phan_tich_pho.py | tee ketqua/steanlaysis_log.txt</span></pre>
+        <div class="box box-info">
+          <strong>Lý thuyết Forensics:</strong><br />
+          Trong tự nhiên, hệ số AC tuân theo phân bố Laplace (hình chuông, chóp nhọn ở số 0 và mượt mà thoai thoải về 2 bên). Khi giấu tin bằng LSB, các cặp giá trị (ví dụ: 2 và 3, 4 và 5) sẽ bị trao đổi qua lại cho nhau, khiến tần suất của chúng bị "san bằng", tạo thành các bậc thang vuông vức.
+        </div>
+      </div>
+    </div>
+
+    <div class="task-block">
+      <div class="task-header">Nhiệm vụ 3 — Quan sát và kết luận (Step-effect)</div>
+      <div class="task-body">
+        <p>Dùng công cụ xem ảnh của hệ điều hành, mở file biểu đồ vừa được sinh ra:</p>
+        <pre><span class="cmd">Mở file: ketqua/histogram_so_sanh.png</span></pre>
+        <div class="box box-danger">
+          <strong>Yêu cầu ghi nhận báo cáo:</strong><br />
+          Nhìn vào biểu đồ bên phải (Video Nghi vấn). Bạn có thấy các cột đồ thị có xu hướng bằng nhau từng đôi một (hiệu ứng bậc thang) không? Đây chính là <strong>Bằng chứng toán học không thể chối cãi</strong> cho thấy file này đã bị chạy qua một phần mềm Steganography!
+        </div>
+      </div>
+    </div>
+
+    <div class="task-block">
+      <div class="task-header">Nhiệm vụ 4 — Lập trình Tool phát hiện tự động (PoV)</div>
+      <div class="task-body">
+        <p><strong>Mục đích:</strong> Thay vì nhìn bằng mắt, hệ thống IDS/IPS cần một con số cụ thể. Bạn sẽ sửa code để tính tổng độ chênh lệch của các "Cặp giá trị LSB" (Pairs of Values).</p>
+        <p>Mở file <code>tools_detect.py</code>:</p>
+        <pre><span class="cmd">nano tools_detect.py</span></pre>
+        <div class="box box-warning">
+          <strong>Thao tác:</strong> Tìm đến phần <code># CODE GỐC BỊ LỖI CỐ Ý</code>. <br />
+          Hiện tại biến <code>chenh_lech = 0</code>. Hãy sửa nó thành công thức tính trị tuyệt đối hiệu số của 2 cột biểu đồ cạnh nhau:
+        </div>
+        <pre><span class="cmd"># Xóa dòng: chenh_lech = 0</span>
+<span class="cmd">chenh_lech = abs(hist[i] - hist[i+1])</span></pre>
+        <p>Lưu file và chạy tool quét:</p>
+        <pre><span class="cmd">python3 tools_detect.py > ketqua/detect_score.txt</span>
+<span class="cmd">cat ketqua/detect_score.txt</span></pre>
+        <div class="box box-success">
+          <strong>Nhận xét:</strong> Điểm số càng gần 0, nghĩa là độ chênh lệch giữa các cặp giá trị càng nhỏ -> Xác suất file bị giấu tin càng cao (Hệ thống có thể tự động đặt Threshold để Alert).
+        </div>
+      </div>
+    </div>
+
+    <h2>4. Kiểm tra kết quả bài thực hành</h2>
+    <p>Chạy lệnh kiểm tra tự động:</p>
+    <pre><span class="cmd">checkwork dct-steganalysis</span></pre>
+
+    <div class="footer">
+      <p>Học viện Công nghệ Bưu chính Viễn thông — SecLab PTIT</p>
+      <p style="margin-top:4px">Bài thực hành cung cấp kỹ năng Forensics cơ bản để kiểm định và đánh giá mức độ an toàn của một thuật toán Steganography.</p>
+    </div>
+
+  </div>
+</body>
+
+</html>
